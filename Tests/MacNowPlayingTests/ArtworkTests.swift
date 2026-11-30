@@ -89,4 +89,16 @@ final class ArtworkTests: XCTestCase {
         // A wrong-length token (10 chars) must not match the 11-char id pattern.
         XCTAssertNil(Artwork.firstYouTubeVideoID(inResultsHTML: #""videoId":"shorttoken""#))
     }
+
+    // MARK: - thumbnailURL (pure helper)
+
+    func testThumbnailURLPrefersMaxRes() {
+        XCTAssertEqual(Artwork.thumbnailURL(videoID: "dQw4w9WgXcQ", hasMaxRes: true),
+                       "https://i.ytimg.com/vi/dQw4w9WgXcQ/maxresdefault.jpg")
+    }
+
+    func testThumbnailURLFallsBackToHQ() {
+        XCTAssertEqual(Artwork.thumbnailURL(videoID: "jNQXAC9IVRw", hasMaxRes: false),
+                       "https://i.ytimg.com/vi/jNQXAC9IVRw/hqdefault.jpg")
+    }
 }

@@ -77,7 +77,8 @@ design decision; do not "modernize" either to a native API without re-verifying.
   **ordered resolver** that returns the first hit: **iTunes Search API first
   (`iTunesCoverURL`, mirrors `curlJSON`), then a YouTube-thumbnail lookup
   (`youTubeThumbnailURL` → `curlText` of the results page, then the pure
-  `firstYouTubeVideoID` regex → `i.ytimg.com/.../maxresdefault.jpg`)**. The order is
+  `firstYouTubeVideoID` regex → `i.ytimg.com/.../maxresdefault.jpg`, or `hqdefault.jpg` when a HEAD request says
+  maxres is missing)**. The order is
   deliberately a single, obvious, easily-swapped sequence in `coverURL` (the user wants
   iTunes-first parity for now but may flip it later) — reorder by rearranging the two
   calls. `PlayerModel` caches the result per `trackKey` (negatives cached too) so we
@@ -138,28 +139,29 @@ suppressed by the dedupe and the real cover replaces the fallback key. The art l
 is gated behind the same `discordEnabled`/`isPlaying`/`MediaSource.classify` guards.
 **Uploaded asset keys (one-time Discord Portal setup)**: the small badge and the static
 large-image fallback render only if images are uploaded to the LocalMusic app (Rich
-Presence → Art Assets) under the exact keys `spotify`, `telegram`, `youtube-music`.
+Presence → Art Assets) under the exact keys `spotify`, `apple-music`, `telegram`, `youtube-music`.
 Until then Discord shows no badge / no fallback image (graceful); the real
 iTunes/YouTube cover URLs need no upload.
 
 **Source-allowlist gate** (`MediaSource.swift`): presence is published only for real
 music apps. `updatePresence(for:)` calls `MediaSource.classify(bundle:title:pid:)`
 after the `discordEnabled`/`isPlaying` guards; it returns a `Source`
-(`.spotify`/`.telegram`/`.youTubeMusic`) or nil — a non-music source (nil) clears any
+(`.spotify`/`.appleMusic`/`.telegram`/`.youTubeMusic`) or nil — a non-music source (nil) clears any
 existing presence and sends nothing. The returned `Source` also drives the Discord
-assets: `.imageKey` is the uploaded Art-Asset key (`spotify`/`telegram`/`youtube-music`,
+assets: `.imageKey` is the uploaded Art-Asset key (`spotify`/`apple-music`/`telegram`/`youtube-music`,
 used for both the small badge and the static large-image fallback) and `.label` is the
 human name for hover/fallback text. `isMusic(bundle:title:pid:)` is a thin
 `classify(...) != nil` wrapper kept for callers/tests that only need the boolean. This
 is a faithful port of the sibling
-`telegram-audio-discord` project's filter (plus Spotify). Why an allowlist and not a
+`telegram-audio-discord` project's filter (plus Spotify and Apple Music). Why an allowlist and not a
 media-type check: **MediaRemote exposes no "is this music?" field** — `nowPlayingInfo`
 carries no usable kind/type for web players (verified), so the only signal is the
 source app's bundle id, surfaced as `NowPlaying.sourceBundle` (and `sourcePID`), both
 captured from the MediaRemote **client path** (`localNowPlayingPlayerPath.client`:
 `parentApplicationBundleIdentifier` → `bundleIdentifier` for the bundle,
 `processIdentifier` for the pid) in the JXA bridge. Allowlisted: Spotify
-(`com.spotify.client`); Telegram (three bundle ids — but a voice/video message, whose
+(`com.spotify.client`); Apple Music (`com.apple.Music`, and `com.apple.iTunes` before
+Catalina); Telegram (three bundle ids — but a voice/video message, whose
 "title" is a clock time like "today at 8:12 PM" / "aujourd'hui à 20:12", is rejected
 via `isTelegramVoiceMessage`); YouTube Music as a browser PWA (bundle ending in the
 extension id `.cinhimbnkkaeohfgghhklpknlkffjgod`, OR the older Chromium

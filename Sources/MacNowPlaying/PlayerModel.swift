@@ -351,7 +351,7 @@ final class PlayerModel: ObservableObject {
         // the large image is always present — a real cover, or the source badge as a
         // stand-in (which renders once that key is uploaded to the Discord portal).
         // Small image: always the source badge key. Both render only after the keys
-        // `spotify`/`telegram`/`youtube-music` are uploaded; until then Discord just
+        // `spotify`/`apple-music`/`telegram`/`youtube-music` are uploaded; until then Discord just
         // shows no icon (graceful), while real cover URLs work with no upload.
         let largeImage = art ?? source.imageKey
         let largeImageText = np.album.isEmpty

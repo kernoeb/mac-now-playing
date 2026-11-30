@@ -4,7 +4,7 @@ import Foundation
 /// Discord Rich Presence from publishing for random browser video, streams, or other
 /// non-music media. A faithful port of the source-allowlist filter in the sibling
 /// `telegram-audio-discord` project (`getMediaSource` + `isTelegramVoiceMessage`),
-/// plus Spotify.
+/// plus Spotify and Apple Music.
 ///
 /// Why an allowlist at all: MediaRemote exposes no "is this music?" media-type field
 /// (verified — `nowPlayingInfo` carries no usable kind/type for web players), so the
@@ -23,7 +23,7 @@ enum MediaSource {
     /// Mirrors the sibling project's per-source `smallImageKey` / `fallbackImage` /
     /// `sourceText`.
     enum Source: Equatable {
-        case spotify, telegram, youTubeMusic
+        case spotify, appleMusic, telegram, youTubeMusic
 
         /// Discord Art-Asset key — the name an image must be uploaded under in the
         /// LocalMusic app's Rich Presence → Art Assets. Used for both the small badge
@@ -31,6 +31,7 @@ enum MediaSource {
         var imageKey: String {
             switch self {
             case .spotify: return "spotify"
+            case .appleMusic: return "apple-music"
             case .telegram: return "telegram"
             case .youTubeMusic: return "youtube-music"
             }
@@ -40,6 +41,7 @@ enum MediaSource {
         var label: String {
             switch self {
             case .spotify: return "Spotify"
+            case .appleMusic: return "Apple Music"
             case .telegram: return "Telegram"
             case .youTubeMusic: return "YouTube Music"
             }
@@ -48,6 +50,9 @@ enum MediaSource {
 
     // Spotify desktop app.
     private static let spotifyBundle = "com.spotify.client"
+
+    // Music.app, and iTunes on macOS before Catalina.
+    private static let appleMusicBundles: Set<String> = ["com.apple.Music", "com.apple.iTunes"]
 
     // Telegram desktop variants (macOS App Store build, Telegram Desktop, tdesktop).
     private static let telegramBundles: Set<String> = [
@@ -68,6 +73,9 @@ enum MediaSource {
     static func classify(bundle: String, title: String, pid: Int32) -> Source? {
         // Spotify.
         if bundle == spotifyBundle { return .spotify }
+
+        // Apple Music.
+        if appleMusicBundles.contains(bundle) { return .appleMusic }
 
         // Telegram — but reject voice/video messages (their "title" is a timestamp).
         if telegramBundles.contains(bundle) {

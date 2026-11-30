@@ -51,7 +51,7 @@ final class DiscordRPC {
         var largeImage: String?
         var largeImageText: String?   // hover text — album (or title, or source label)
         // Small badge overlay (a per-source icon). Always an uploaded asset KEY
-        // (`spotify`/`telegram`/`youtube-music`), never a URL. nil → no badge.
+        // (`spotify`/`apple-music`/`telegram`/`youtube-music`), never a URL. nil → no badge.
         var smallImage: String?
         var smallImageText: String?   // hover text — the source label
     }
