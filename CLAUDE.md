@@ -77,7 +77,8 @@ design decision; do not "modernize" either to a native API without re-verifying.
   **ordered resolver** that returns the first hit: **iTunes Search API first
   (`iTunesCoverURL`, mirrors `curlJSON`), then a YouTube-thumbnail lookup
   (`youTubeThumbnailURL` → `curlText` of the results page, then the pure
-  `firstYouTubeVideoID` regex → `i.ytimg.com/.../hqdefault.jpg`)**. The order is
+  `firstYouTubeVideoID` regex → `i.ytimg.com/.../maxresdefault.jpg`, or `hqdefault.jpg` when a HEAD request says
+  maxres is missing)**. The order is
   deliberately a single, obvious, easily-swapped sequence in `coverURL` (the user wants
   iTunes-first parity for now but may flip it later) — reorder by rearranging the two
   calls. `PlayerModel` caches the result per `trackKey` (negatives cached too) so we

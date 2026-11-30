@@ -75,7 +75,7 @@ enum Artwork {
     }
 
     /// Resolve a cover via a YouTube thumbnail: scrape the YouTube results page for the
-    /// FIRST video id and build its `hqdefault.jpg` URL. Ports the sibling project's
+    /// FIRST video id and build its thumbnail URL. Ports the sibling project's
     /// `searchYouTubeThumbnail` — same normalized "<title> <firstArtist>" search term as
     /// the iTunes lookup. Returns nil on any transient failure (no body / no id).
     ///
@@ -89,10 +89,18 @@ enum Artwork {
               let url = URL(string: "https://www.youtube.com/results?search_query=\(encoded)"),
               let html = curlText(url),
               let videoID = firstYouTubeVideoID(inResultsHTML: html) else { return nil }
-        return "https://i.ytimg.com/vi/\(videoID)/hqdefault.jpg"
+        let maxRes = thumbnailURL(videoID: videoID, hasMaxRes: true)
+        return thumbnailURL(videoID: videoID, hasMaxRes: curlStatus(URL(string: maxRes)) == 200)
     }
 
     // MARK: - Pure helpers (testable)
+
+    /// `maxresdefault.jpg` is 1280×720 with no borders, but videos without an HD upload
+    /// return 404 for it. `hqdefault.jpg` always exists, with black bars on 16:9 videos.
+    static func thumbnailURL(videoID: String, hasMaxRes: Bool) -> String {
+        let name = hasMaxRes ? "maxresdefault" : "hqdefault"
+        return "https://i.ytimg.com/vi/\(videoID)/\(name).jpg"
+    }
 
     /// Extract the FIRST YouTube video id from a results-page HTML string, or nil if
     /// none is present. Pure (no networking) so it's unit-testable. Matches the same
@@ -164,6 +172,24 @@ enum Artwork {
         proc.waitUntilExit()
 
         return try? JSONSerialization.jsonObject(with: data)
+    }
+
+    /// HTTP status of a HEAD request, or nil on a curl/network error.
+    private static func curlStatus(_ url: URL?) -> Int? {
+        guard let url else { return nil }
+        let proc = Process()
+        proc.executableURL = URL(fileURLWithPath: "/usr/bin/curl")
+        proc.arguments = ["-s", "-I", "-o", "/dev/null", "-w", "%{http_code}", "--max-time", "5", url.absoluteString]
+
+        let pipe = Pipe()
+        proc.standardOutput = pipe
+        proc.standardError = FileHandle.nullDevice
+
+        do { try proc.run() } catch { return nil }
+        let data = pipe.fileHandleForReading.readDataToEndOfFile()
+        proc.waitUntilExit()
+
+        return Int(String(decoding: data, as: UTF8.self))
     }
 
     /// One curl invocation returning the raw response body as text, or nil on a
