@@ -75,13 +75,12 @@ enum Artwork {
     }
 
     /// Resolve a cover via a YouTube thumbnail: scrape the YouTube results page for the
-    /// FIRST video id and build its `maxresdefault.jpg` URL. Ports the sibling project's
+    /// FIRST video id and build its `hqdefault.jpg` URL. Ports the sibling project's
     /// `searchYouTubeThumbnail` — same normalized "<title> <firstArtist>" search term as
     /// the iTunes lookup. Returns nil on any transient failure (no body / no id).
     ///
-    /// NOTE: `maxresdefault.jpg` does not exist for every video (some only have
-    /// `hqdefault.jpg`); the original accepts that risk and so do we — a 404 thumbnail
-    /// just renders as no image in Discord, never a crash.
+    /// `hqdefault.jpg`, not `maxresdefault.jpg`: every video has the former, but videos
+    /// without an HD upload return 404 for the latter, and Discord then shows no image.
     static func youTubeThumbnailURL(title: String, artist: String) -> String? {
         let first = LRCLIB.primaryArtist(artist)
         let term = normalizeSearchTerm("\(title) \(first)")

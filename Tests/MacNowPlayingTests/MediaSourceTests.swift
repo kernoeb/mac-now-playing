@@ -15,6 +15,13 @@ final class MediaSourceTests: XCTestCase {
         XCTAssertTrue(MediaSource.isMusic(bundle: "com.spotify.client", title: "Any Song", pid: 0))
     }
 
+    // MARK: - Apple Music
+
+    func testAppleMusicIsMusic() {
+        XCTAssertEqual(MediaSource.classify(bundle: "com.apple.Music", title: "Any Song", pid: 0), .appleMusic)
+        XCTAssertEqual(MediaSource.classify(bundle: "com.apple.iTunes", title: "Any Song", pid: 0), .appleMusic)
+    }
+
     // MARK: - Telegram
 
     func testTelegramNormalTitleIsMusic() {
@@ -92,9 +99,11 @@ final class MediaSourceTests: XCTestCase {
 
     func testSourceImageKeyAndLabel() {
         XCTAssertEqual(MediaSource.Source.spotify.imageKey, "spotify")
+        XCTAssertEqual(MediaSource.Source.appleMusic.imageKey, "apple-music")
         XCTAssertEqual(MediaSource.Source.telegram.imageKey, "telegram")
         XCTAssertEqual(MediaSource.Source.youTubeMusic.imageKey, "youtube-music")
         XCTAssertEqual(MediaSource.Source.spotify.label, "Spotify")
+        XCTAssertEqual(MediaSource.Source.appleMusic.label, "Apple Music")
         XCTAssertEqual(MediaSource.Source.telegram.label, "Telegram")
         XCTAssertEqual(MediaSource.Source.youTubeMusic.label, "YouTube Music")
     }

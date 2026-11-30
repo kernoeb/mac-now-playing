@@ -11,8 +11,8 @@ state (track, artist, live position) from MediaRemote and builds two features on
   bottom of the screen. The current line is bright and sharp, neighbours dim and
   recede, and lines spring upward in time with the song. Hover to make it opaque.
 - 💬 **Discord Rich Presence**: puts the current track on your Discord profile with
-  album art and a live progress bar, for real music only (Spotify, YouTube Music,
-  Telegram).
+  album art and a live progress bar, for real music only (Spotify, Apple Music,
+  YouTube Music, Telegram).
 
 Lyrics come from [LRCLIB](https://lrclib.net) (free, no API key). A menubar item
 shows the current track and toggles either feature.
@@ -63,8 +63,8 @@ A few non-obvious things (see [CLAUDE.md](CLAUDE.md) for the full reasoning):
   to Apple-signed callers, so the app reads it through an `osascript` bridge.
 - **`curl`, not URLSession**: URLSession stalls ~8s under this app's run loop, so the
   lyrics and artwork lookups shell out to `curl`.
-- **Discord presence** is gated to real music sources (Spotify, YouTube Music,
-  Telegram) and shows album art resolved from iTunes (with a YouTube-thumbnail
+- **Discord presence** is gated to real music sources (Spotify, Apple Music,
+  YouTube Music, Telegram) and shows album art resolved from iTunes (with a YouTube-thumbnail
   fallback). The source badge needs assets uploaded to the Discord app's Art Assets.
 
 Debug commands: `--now` (current track), `--probe "Artist" "Title" <dur>` (lyrics
