@@ -13,14 +13,20 @@ final class PlayerModel: ObservableObject {
     /// User-facing switch from the menubar: when false the overlay window stays off
     /// screen even while music plays (the hover timer in AppDelegate gates on this
     /// together with `hasContent`).
-    @Published var overlayEnabled = true
+    @Published var overlayEnabled: Bool =
+        UserDefaults.standard.object(forKey: PlayerModel.overlayEnabledKey) as? Bool ?? true {
+        didSet { UserDefaults.standard.set(overlayEnabled, forKey: PlayerModel.overlayEnabledKey) }
+    }
+    private static let overlayEnabledKey = "overlayEnabled"
 
     /// User-facing switch from the menubar: when false we stop publishing Discord
     /// Rich Presence and clear any existing one. Default ON. (Independent of the
     /// overlay — Discord is a parallel consumer of the now-playing engine.)
-    @Published var discordEnabled = true {
+    @Published var discordEnabled: Bool =
+        UserDefaults.standard.object(forKey: PlayerModel.discordEnabledKey) as? Bool ?? true {
         didSet {
             guard discordEnabled != oldValue else { return }
+            UserDefaults.standard.set(discordEnabled, forKey: PlayerModel.discordEnabledKey)
             if discordEnabled {
                 lastPresenceKey = nil   // force the next apply to (re)publish
                 if isPlaying { updatePresence() }
@@ -30,6 +36,7 @@ final class PlayerModel: ObservableObject {
             }
         }
     }
+    private static let discordEnabledKey = "discordEnabled"
 
     /// The Discord Rich Presence client, injected by AppDelegate. Optional so the
     /// now-playing engine stands alone (debug entry points, tests) without it.
