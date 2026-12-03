@@ -14,8 +14,10 @@ state (track, artist, live position) from MediaRemote and builds two features on
   album art and a live progress bar, for real music only (Spotify, Apple Music,
   YouTube Music, Telegram).
 
-Lyrics come from [LRCLIB](https://lrclib.net) (free, no API key). A menubar item
-shows the current track and toggles either feature.
+Lyrics come from [LRCLIB](https://lrclib.net) (free, no API key) and are cached on
+disk, so a song you've played before loads instantly, even offline. A menubar item
+shows the current track and toggles either feature. Both toggles are saved across
+launches.
 
 ## Run
 
@@ -40,7 +42,8 @@ open MacNowPlaying.app
 Produces a double-clickable `MacNowPlaying.app` (`LSUIElement`, so no Dock icon).
 It's ad-hoc signed for local use — for distribution to other Macs you'd sign
 with a Developer ID and notarise. Quit it from the menubar status item (the music
-note icon), which also shows the current track and a "Show Overlay" toggle.
+note icon), which also shows the current track and the "Show Overlay" and
+"Discord Rich Presence" toggles.
 
 ## Project layout
 
@@ -49,11 +52,13 @@ note icon), which also shows the current track and a "Show Overlay" toggle.
 | `main.swift` | App bootstrap; transparent borderless floating `NSWindow`, hover polling |
 | `NowPlaying.swift` | **The now-playing engine**: MediaRemote `osascript` bridge → `NowPlaying` snapshot |
 | `Lyrics.swift` | LRCLIB fetch + `[mm:ss.xx]` LRC parser (lyrics feature) |
+| `LyricsCache.swift` | On-disk cache of resolved lyrics, for instant and offline replay |
 | `Artwork.swift` | Cover-art resolver via `curl`: iTunes Search API, then YouTube-thumbnail fallback (Discord feature) |
 | `PlayerModel.swift` | Polls now-playing, fetches lyrics, tracks current line (interpolated) |
 | `LyricsView.swift` | The SwiftUI karaoke view (blur/opacity gradient + spring scroll) |
 | `MenuBar.swift` | Menubar status item: now-playing readout, overlay + Discord toggles, Quit |
 | `DiscordRPC.swift` | **Discord Rich Presence**: dependency-free local-IPC client (Discord feature) |
+| `MediaSource.swift` | Allowlist of music apps that Discord presence is shown for |
 
 ## Implementation notes
 

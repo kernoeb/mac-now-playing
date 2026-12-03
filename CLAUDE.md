@@ -116,7 +116,8 @@ a private serial queue; if Discord isn't running every call is a quiet no-op (no
 crash, no hang). The client ID `834057528828100668` is hardcoded — a client ID is
 **public**, not a secret (the Developer-Portal app *name* is what renders after
 "Listening to"). It's driven from `PlayerModel.apply` — the one place with the full
-`NowPlaying` — gated by `discordEnabled` (menubar toggle, default ON) and
+`NowPlaying` — gated by `discordEnabled` (menubar toggle, default ON, saved in UserDefaults like
+`overlayEnabled`) and
 **throttled on change**: presence is only sent on a track change, play↔pause, or a
 seek (>3s vs. the projected start), never on the steady 1s poll. Discord animates the
 progress bar itself from `timestamps.start/end`, so no per-second updates are needed
